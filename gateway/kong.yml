@@ -1,0 +1,73 @@
+_format_version: "3.0" # kong için yazılacak yapılandırma dosyasının versiyonunu belirtir. Kong'un hangi sürümünü kullandığımıza bağlı olarak bu versiyon değişebilir. Örneğin, Kong 3.x sürümleri için "3.0" kullanılabilir.
+
+services:
+  - name: orders
+    url: http://orders:8000
+    routes:
+      - name: orders-route
+        paths:
+          - /orders
+        strip_path: false # strip_path: false ise gelen HTTP request'in path'i değiştirilmeden upstream servise iletilir. strip_path: true ise Kong Route ile eşleşen path bölümü kaldırılarak kalan path upstream servise iletilir.
+
+  - name: inventory
+    url: http://inventory:8000
+    routes:
+      - name: inventory-route
+        paths:
+          - /inventory
+        strip_path: false
+
+  - name: payments
+    url: http://payments:8000
+    routes:
+      - name: payments-route
+        paths:
+          - /payments
+        strip_path: false
+
+  - name: notifications
+    url: http://notifications:8000
+    routes:
+      - name: notifications-route
+        paths:
+          - /notifications
+        strip_path: false
+  - name: analytics-service
+    url: http://analytics:8000
+    routes:
+      - name: analytics-route
+        paths:
+          - /analytics
+        strip_path: false
+
+plugins:
+  - name: key-auth
+    config:
+      key_names:
+        - apikey
+      key_in_header: true # api key'in header'da mı yoksa query parametrelerinde mi gönderileceğini belirler. true ise header'da, false ise query parametrelerinde gönderilir.
+      key_in_query: false
+      key_in_body: false
+      hide_credentials: true # api key'in servise yönlendirilen istekte gizlenip gizlenmeyeceğini belirler. true ise gizlenir, false ise gizlenmez. (default: false)
+  - name: rate-limiting
+    config:
+      minute: 10 # dakikada en fazla 10 request
+      limit_by: consumer
+      policy: local # request sayacı local memory'de tutulur. (default: local) Diğer seçenekler: cluster(traditional mode'da db gerektirir), redis
+  
+  - name: correlation-id
+    config:
+      header_name: X-Correlation-ID
+      generator: uuid
+      echo_downstream: true # correlation-id eklentisi, her isteğe benzersiz bir kimlik (correlation ID) ekler ve bu kimlik, mikroservisler arasında izleme ve hata ayıklama amacıyla kullanılabilir. Bu yapılandırma, correlation ID'nin "X-Correlation-ID" başlığı altında iletilmesini sağlar, UUID formatında oluşturulmasını sağlar ve client'e geri gönderilmesini (echo) sağlar. Bu sayede, istemci ve sunucu arasındaki tüm istekler için aynı correlation ID kullanılabilir ve izleme süreci kolaylaşır.
+        
+  - name: file-log # file log correlation-id eklentisi ile birlikte kullanılabilir. correlation-id eklentisi, her isteğe benzersiz bir kimlik (correlation ID) ekler ve bu kimlik, mikroservisler arasında izleme ve hata ayıklama amacıyla kullanılabilir. file log eklentisi ise, bu correlation ID'yi log dosyalarına kaydederek, isteklerin izlenmesini ve hata ayıklamayı kolaylaştırır.
+    config:
+      path: /logs/access.log
+      reopen: true # log dosyasının yeniden açılmasını sağlar. true ise log dosyası yeniden açılır, false ise açılmaz. (default: false) Bu seçenek, log dosyasının boyutu büyüdüğünde veya log dosyası silindiğinde, log dosyasının yeniden açılmasını sağlar ve log kaybını önler.
+
+consumers:
+  - username: demo-client
+    keyauth_credentials:
+      - key: API_KEY_PLACEHOLDER
+

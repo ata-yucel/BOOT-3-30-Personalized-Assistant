@@ -1,0 +1,15 @@
+{
+    "event_id": "d2baf0bc-5b69-4d27-b1e2-7c1c1f0e2002",
+    "event_type": "StockRejected",
+    "event_version": 1,
+    "correlation_id": "b4f1c902-3a84-4c28-9875-44f703bf2302",
+    "occurred_at": "2026-12-14T07:46:03Z",
+    "source": "inventory-service",
+    "data": {
+        "order_id": 15,
+        "product_id": 3,
+        "quantity": 1,
+        "reason_code": "INSUFFICIENT_STOCK",
+        "reason_message": "Not enough stock for requested quantity."
+    }
+}

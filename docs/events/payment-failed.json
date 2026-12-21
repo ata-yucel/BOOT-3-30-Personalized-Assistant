@@ -1,0 +1,16 @@
+{
+    "event_id": "f4dc12de-7d8b-4f49-9304-9e3e302a4004",
+    "event_type": "PaymentFailed",
+    "event_version": 1,
+    "correlation_id": "b4f1c902-3a84-4c28-9875-44f703bf2302",
+    "occurred_at": "2026-12-14T07:46:05Z",
+    "source": "payments-service",
+    "data": {
+        "order_id": 15,
+        "amount": 75000,
+        "currency": "TRY",
+        "payment_status": "failed",
+        "reason_code": "PAYMENT_DECLINED",
+        "reason_message": "Payment could not be completed."
+    }
+}

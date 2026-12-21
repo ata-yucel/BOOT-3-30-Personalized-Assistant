@@ -1,0 +1,136 @@
+[
+  {
+    "id": 1,
+    "title": "Docker Multi-Service Application",
+    "description": "Multi-service task management application with isolated networks, persistent storage and Redis caching.",
+    "technologies": [
+      "Docker",
+      "React",
+      "Node.js",
+      "MongoDB",
+      "Redis",
+      "Nginx"
+    ],
+    "github": ""
+  },
+  {
+    "id": 2,
+    "title": "BOOT-2 / BOOT-26 — Self Service Infrastructure Platform",
+    "description": "Automated infrastructure provisioning platform for temporary development environments on AWS.",
+    "technologies": [
+      "AWS",
+      "Terraform",
+      "Ansible",
+      "Jenkins",
+      "Python"
+    ],
+    "github": ""
+  },
+  {
+    "id": 3,
+    "title": "BOOT-2 / BOOT-48 — Infrastructure as Code",
+    "description": "Git-based infrastructure management with automated provisioning and configuration management.",
+    "technologies": [
+      "AWS",
+      "Terraform",
+      "Ansible",
+      "Jenkins"
+    ],
+    "github": ""
+  },
+  {
+    "id": 4,
+    "title": "BOOT-2 / BOOT-53 — Kubernetes Deployment",
+    "description": "Container orchestration platform with rolling updates, health checks, monitoring and automated recovery.",
+    "technologies": [
+      "Kubernetes",
+      "kind",
+      "Docker",
+      "Prometheus",
+      "Grafana"
+    ],
+    "github": ""
+  },
+  {
+    "id": 5,
+    "title": "BOOT-2 / BOOT-15 — Linux & Nginx",
+    "description": "Personal portfolio hosted with Nginx on Amazon Linux, including static website deployment and server configuration.",
+    "technologies": [
+      "Linux",
+      "AWS EC2",
+      "Nginx",
+      "HTML",
+      "CSS"
+    ],
+    "github": ""
+  },
+  {
+    "id": 6,
+    "title": "BOOT-2 / BOOT-19 — Jenkins CI/CD",
+    "description": "Automated portfolio builds from GitHub, multi-stage Docker images and deployment through Jenkins pipelines.",
+    "technologies": [
+      "Jenkins",
+      "GitHub",
+      "Docker",
+      "Nginx"
+    ],
+    "github": ""
+  },
+  {
+    "id": 7,
+    "title": "BOOT-2 / BOOT-23 — AWS Portfolio Pipeline",
+    "description": "Terraform-managed VPC, EC2 and ECR infrastructure with Jenkins delivery, SSM deployment and Basic Auth configuration.",
+    "technologies": [
+      "AWS",
+      "Terraform",
+      "Jenkins",
+      "Docker",
+      "ECR",
+      "SSM"
+    ],
+    "github": ""
+  },
+  {
+    "id": 8,
+    "title": "BOOT-2 / BOOT-50 — Monitoring & Alerting",
+    "description": "Observability platform for a Flask application with Prometheus metrics, Grafana dashboards, Loki and Alloy logs, and Alertmanager alerts.",
+    "technologies": [
+      "Python",
+      "Flask",
+      "Docker Compose",
+      "Prometheus",
+      "Grafana",
+      "Loki",
+      "Alloy",
+      "Alertmanager"
+    ],
+    "github": ""
+  },
+  {
+    "id": 9,
+    "title": "BOOT-3 / BOOT-59 — API Gateway",
+    "description": "Orders, inventory, payments and notifications microservices behind Kong with API key authentication, rate limiting and correlation IDs.",
+    "technologies": [
+      "Python",
+      "FastAPI",
+      "Kong",
+      "Docker Compose",
+      "SQLite"
+    ],
+    "github": ""
+  },
+  {
+    "id": 10,
+    "title": "BOOT-3 / BOOT-53 — Event-Driven Microservices",
+    "description": "OrderPlaced events published through a RabbitMQ topic exchange and consumed asynchronously by inventory, with durable queues and manual acknowledgements.",
+    "technologies": [
+      "Python",
+      "FastAPI",
+      "RabbitMQ",
+      "Kong",
+      "Docker Compose",
+      "SQLite"
+    ],
+    "github": ""
+  }
+]

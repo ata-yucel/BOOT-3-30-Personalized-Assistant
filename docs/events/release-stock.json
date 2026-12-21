@@ -1,0 +1,14 @@
+{
+    "event_id": "a120e840-e29b-41d4-a716-446655440001",
+    "event_type": "ReleaseStock",
+    "event_version": 1,
+    "correlation_id": "b120e840-e29b-41d4-a716-446655440002",
+    "occurred_at": "2026-12-15T00:00:00Z",
+    "source": "orders-service",
+    "data": {
+        "order_id": 1,
+        "product_id": 1,
+        "quantity": 2,
+        "reason_code": "PAYMENT_DECLINED"
+    }
+}

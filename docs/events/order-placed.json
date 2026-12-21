@@ -1,0 +1,16 @@
+{
+    "event_id": "a3e7c901-2f83-4b17-9874-33e692ae1201",
+    "event_type": "OrderPlaced",
+    "event_version": 1,
+    "correlation_id": "b4f1c902-3a84-4c28-9875-44f703bf2302",
+    "occurred_at": "2026-12-14T07:46:00Z",
+    "source": "orders-service",
+    "data": {
+        "order_id": 15,
+        "product_id": 3,
+        "quantity": 1,
+        "amount": 75000,
+        "currency": "TRY",
+        "simulate_failure": false
+    }
+}

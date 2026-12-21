@@ -1,0 +1,13 @@
+{
+    "event_id": "c1a9f9ab-4a58-4c16-a0d1-6b0b0e9d1001",
+    "event_type": "StockReserved",
+    "event_version": 1,
+    "correlation_id": "b4f1c902-3a84-4c28-9875-44f703bf2302",
+    "occurred_at": "2026-12-14T07:46:03Z",
+    "source": "inventory-service",
+    "data": {
+        "order_id": 15,
+        "product_id": 3,
+        "quantity": 1
+    }
+}

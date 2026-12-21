@@ -1,0 +1,14 @@
+{
+    "event_id": "a120e840-e29b-41d4-a716-446655440004",
+    "event_type": "RefundPayment",
+    "event_version": 1,
+    "correlation_id": "b120e840-e29b-41d4-a716-446655440002",
+    "occurred_at": "2026-12-15T00:00:00Z",
+    "source": "orders-service",
+    "data": {
+        "order_id": 1,
+        "amount": 50000,
+        "currency": "TRY",
+        "reason_code": "INSUFFICIENT_STOCK"
+    }
+}
