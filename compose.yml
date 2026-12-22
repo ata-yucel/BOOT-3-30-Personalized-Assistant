@@ -9,8 +9,38 @@ services:
     secrets:
       - rabbitmq_user
       - rabbitmq_password
+      - assistant_orders_token
     networks:
       - app-network
+      - assistant-network
+  assistant:
+    build: ./services/assistant
+    image: boot30-assistant:local
+    environment:
+      PERSONA_CONFIG_DIR: /config/personas
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      ORDERS_URL: http://orders:8000
+    volumes:
+      - ./config/personas:/config/personas:ro
+    secrets:
+      - assistant_orders_token
+    networks:
+      - assistant-network
+
+  ollama:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - assistant-network
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   inventory:
     build: ./services/inventory
@@ -76,11 +106,13 @@ services:
       - ./gateway/kong.local.yml:/kong/kong.yml:ro
       - kong-logs:/logs
       - ./frontend/index.html:/var/www/frontend/index.html:ro
+      - ./frontend/chatbot.html:/var/www/frontend/chatbot.html:ro
       - ./frontend/portfolio:/var/www/frontend/portfolio:ro
       - ./gateway/frontend.conf:/etc/kong/frontend.conf:ro
       - ./gateway/certs:/etc/kong/certs:ro
     networks:
       - app-network
+      - assistant-network
     command:
       - /bin/sh
       - -c
@@ -147,6 +179,8 @@ services:
 networks:
   app-network:
     driver: bridge
+  assistant-network:
+    driver: bridge
 
 volumes:
   orders-data:
@@ -161,9 +195,12 @@ volumes:
   rabbitmq-data:
   analytics-data:
   analytics-logs:
+  ollama-data:
 
 secrets:
   rabbitmq_user:
     environment: RABBITMQ_USER
   rabbitmq_password:
     environment: RABBITMQ_PASSWORD
+  assistant_orders_token:
+    file: ./secrets/assistant_orders_token

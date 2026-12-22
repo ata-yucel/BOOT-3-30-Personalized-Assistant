@@ -14,7 +14,8 @@ from threading import Thread
 
 from logging.handlers import RotatingFileHandler
 from contextlib import closing, asynccontextmanager
-from fastapi import FastAPI, Request
+from secrets import compare_digest
+from fastapi import Depends, FastAPI, Header, HTTPException, Path, Request
 from pydantic import BaseModel, PositiveInt
 
 
@@ -104,7 +105,8 @@ with closing(sqlite3.connect(DB_PATH)) as db:
         amount INTEGER NOT NULL,
         status TEXT NOT NULL,
         stock_status TEXT NOT NULL DEFAULT 'pending',
-        payment_status TEXT NOT NULL DEFAULT 'pending'
+        payment_status TEXT NOT NULL DEFAULT 'pending',
+        customer_id INTEGER
     )
     """)
     columns = {
@@ -122,6 +124,11 @@ with closing(sqlite3.connect(DB_PATH)) as db:
         db.execute("""
             ALTER TABLE orders
             ADD COLUMN payment_status TEXT NOT NULL DEFAULT 'pending'
+        """)
+    if "customer_id" not in columns:
+        db.execute("""
+            ALTER TABLE orders
+            ADD COLUMN customer_id INTEGER
         """)
 
     db.execute("""
@@ -155,26 +162,92 @@ with closing(sqlite3.connect(DB_PATH)) as db:
 #         db.commit()
 
 
+def get_customer_id(request: Request) -> int:
+    raw_customer_id = request.headers.get("X-Consumer-Custom-ID", "")
+
+    try:
+        customer_id = int(raw_customer_id)
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Customer identity required") from None
+
+    if not 1 <= customer_id <= 2**63 - 1: # sql lite'ın integer aralığında saklayabildiği değerler
+        raise HTTPException(status_code=401, detail="Customer identity required")
+
+    return customer_id
+
+
 @app.get("/orders")
-def get_orders():
+def get_orders(customer_id: int = Depends(get_customer_id)):
     with closing(sqlite3.connect(DB_PATH)) as db:
         db.row_factory = sqlite3.Row
-        orders = db.execute("SELECT * FROM orders").fetchall()
+        orders = db.execute(
+            """
+            SELECT id, product_id, quantity, amount, status,
+                   stock_status, payment_status
+            FROM orders
+            WHERE customer_id = ?
+            """,
+            (customer_id,),
+        ).fetchall()
         return [dict(order) for order in orders]
+
+def require_assistant_service(
+    assistant_token: str = Header(default="", alias="X-Assistant-Token"),
+) -> None:
+    try:
+        with open("/run/secrets/assistant_orders_token", "rb") as secret_file:
+            expected_token = secret_file.read().strip()
+    except OSError:
+        raise HTTPException(status_code=503, detail="Order lookup unavailable") from None
+
+    if not expected_token:
+        raise HTTPException(status_code=503, detail="Order lookup unavailable")
+
+    if not compare_digest(assistant_token.encode("utf-8"), expected_token):
+        raise HTTPException(status_code=401, detail="Invalid service credential")
+
+
+@app.get(
+    "/internal/orders/{order_id}/status",
+    dependencies=[Depends(require_assistant_service)],
+)
+def get_order_status(
+    order_id: int = Path(ge=1, le=2**63 - 1),
+    customer_id: int = Depends(get_customer_id),
+):
+    with closing(sqlite3.connect(DB_PATH)) as db:
+        db.row_factory = sqlite3.Row
+        order = db.execute(
+            """
+            SELECT id AS order_id, status
+            FROM orders
+            WHERE id = ? AND customer_id = ?
+            """,
+            (order_id, customer_id),
+        ).fetchone()
+
+    if order is None:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    return dict(order)
 
 
 @app.post("/orders", status_code=202)
-def create_order(request: OrderRequest, http_request: Request):
+def create_order(
+    request: OrderRequest,
+    http_request: Request,
+    customer_id: int = Depends(get_customer_id),
+):
     correlation_id = http_request.headers.get("X-Correlation-ID") or str(uuid4())
 
     with closing(sqlite3.connect(DB_PATH)) as conn:
         with conn:
             cursor = conn.execute(
                 """
-                INSERT INTO orders (product_id, quantity, amount, status)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO orders (product_id, quantity, amount, status, customer_id)
+                VALUES (?, ?, ?, ?, ?)
                 """,
-                (request.product_id, request.quantity, request.amount, "pending")
+                (request.product_id, request.quantity, request.amount, "pending", customer_id),
             )
 
             order_id = cursor.lastrowid
