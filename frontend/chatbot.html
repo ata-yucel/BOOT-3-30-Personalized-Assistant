@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Acme Assistant</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 48px 20px;
+            color: #1c2736;
+            background: #f4f6fa;
+            font: 1rem/1.5 system-ui, sans-serif;
+        }
+
+        main {
+            max-width: 640px;
+            margin: auto;
+            padding: clamp(20px, 5vw, 36px);
+            border: 1px solid #d9e0ea;
+            border-radius: 14px;
+            background: #fff;
+        }
+
+        h1 { margin: 0 0 24px; font-size: 1.75rem; }
+        h2 { margin: 0 0 8px; font-size: 1rem; }
+        form { display: grid; gap: 8px; margin: 0 0 24px; }
+        label { font-weight: 600; }
+
+        input, select, textarea, button {
+            border: 1px solid #a4afbf;
+            border-radius: 6px;
+            padding: 10px 12px;
+            background: #fff;
+            color: inherit;
+            font: inherit;
+        }
+
+        textarea { resize: vertical; }
+        button { justify-self: start; border-color: #214bc1; background: #214bc1; color: #fff; }
+        button:enabled { cursor: pointer; }
+        button:disabled { opacity: 0.5; }
+        :focus-visible { outline: 2px solid #214bc1; outline-offset: 3px; }
+        #status { min-height: 1.5em; color: #49566a; }
+        #status[data-error] { color: #9e202a; }
+        #answer { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Acme Assistant</h1>
+
+        <form id="connection">
+            <label for="api-key">Kong API key</label>
+            <input id="api-key" type="password" autocomplete="off" required>
+            <button id="connect" type="submit">Personaları yükle</button>
+        </form>
+
+        <form id="chat">
+            <label for="persona">Persona</label>
+            <select id="persona" required disabled></select>
+            <label for="message">Sorun</label>
+            <textarea id="message" rows="4" maxlength="4000" required></textarea>
+            <button id="send" type="submit" disabled>Gönder</button>
+        </form>
+
+        <p id="status" role="status"></p>
+        <section id="response" aria-labelledby="reply-title" aria-live="polite" hidden>
+            <h2 id="reply-title">Yanıt</h2>
+            <p id="answer"></p>
+        </section>
+    </main>
+
+    <script>
+        const connection = document.getElementById("connection");
+        const chat = document.getElementById("chat");
+        const apiKey = document.getElementById("api-key");
+        const connect = document.getElementById("connect");
+        const persona = document.getElementById("persona");
+        const message = document.getElementById("message");
+        const send = document.getElementById("send");
+        const status = document.getElementById("status");
+        const response = document.getElementById("response");
+        const answer = document.getElementById("answer");
+
+        function showStatus(text, isError = false) {
+            status.textContent = text;
+            status.toggleAttribute("data-error", isError);
+        }
+
+        function clearPersonas() {
+            persona.replaceChildren();
+            persona.disabled = true;
+            send.disabled = true;
+            response.hidden = true;
+            answer.textContent = "";
+        }
+
+        async function request(path, body) {
+            const headers = { apikey: apiKey.value.trim() };
+            const options = { headers, redirect: "error" };
+
+            if (body) {
+                headers["Content-Type"] = "application/json";
+                options.method = "POST";
+                options.body = JSON.stringify(body);
+            }
+
+            const result = await fetch(path, options);
+            const data = await result.json().catch(() => null);
+            if (!result.ok) {
+                if (result.status === 401) {
+                    throw new Error("API key geçersiz veya eksik.");
+                }
+                throw new Error(typeof data?.detail === "string" ? data.detail : `İstek başarısız (HTTP ${result.status}).`);
+            }
+            return data;
+        }
+
+        apiKey.addEventListener("input", () => {
+            clearPersonas();
+            showStatus("");
+        });
+
+        connection.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            clearPersonas();
+            apiKey.disabled = true;
+            connect.disabled = true;
+            showStatus("Personalar yükleniyor…");
+
+            try {
+                const personas = await request("/assistant/personas");
+                if (!Array.isArray(personas) || personas.length === 0) {
+                    throw new Error("Kullanılabilir persona bulunamadı.");
+                }
+                for (const item of personas) {
+                    persona.add(new Option(item.name, item.id));
+                }
+                persona.disabled = false;
+                send.disabled = false;
+                showStatus("");
+            } catch (error) {
+                showStatus(error.message, true);
+            } finally {
+                apiKey.disabled = false;
+                connect.disabled = false;
+            }
+        });
+
+        chat.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const question = message.value.trim();
+            if (!question || !persona.value || send.disabled) return;
+
+            apiKey.disabled = true;
+            connect.disabled = true;
+            persona.disabled = true;
+            send.disabled = true;
+            response.hidden = true;
+            showStatus("Yanıt bekleniyor…");
+
+            try {
+                const data = await request("/assistant/chat", { persona_id: persona.value, message: question });
+                if (typeof data?.answer !== "string") {
+                    throw new Error("Assistant yanıtı okunamadı.");
+                }
+                answer.textContent = data.answer;
+                response.hidden = false;
+                showStatus("");
+            } catch (error) {
+                showStatus(error.message, true);
+            } finally {
+                apiKey.disabled = false;
+                connect.disabled = false;
+                persona.disabled = false;
+                send.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

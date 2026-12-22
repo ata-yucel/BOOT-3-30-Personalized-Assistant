@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 748" role="img" aria-labelledby="title description">
+  <title id="title">Acme Assistant Architecture</title>
+  <desc id="description">Four layers show the browser, Kong gateway, application services, and their dependencies. Solid teal arrows show synchronous HTTP calls. Gray arrows represent local file or database access. Dashed purple arrows represent asynchronous RabbitMQ messaging. A question about order 123 travels from the browser through Kong to Assistant. Assistant reads the persona, asks Ollama for a decision, and reads the customer-scoped status from Orders before replying via Kong.</desc>
+  <defs>
+    <marker id="http-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5eead4"/>
+    </marker>
+    <marker id="local-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#a3b1c8"/>
+    </marker>
+    <marker id="event-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c4b5fd"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, -apple-system, sans-serif; fill: #f1f5f9; }
+      .title { font-size: 30px; font-weight: 700; }
+      .layer { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; fill: #a3b1c8; }
+      .name { font-size: 19px; font-weight: 700; }
+      .body { font-size: 14px; fill: #c2cfe3; }
+      .band { fill: #111c2f; stroke: #24344d; }
+      .card { fill: #18263c; stroke: #3b506e; }
+      .entry { fill: #123338; stroke: #369489; }
+      .broker { fill: #282344; stroke: #7364a4; }
+      .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+      .http { stroke: #5eead4; marker-end: url(#http-tip); }
+      .reply { stroke: #5eead4; marker-start: url(#http-tip); marker-end: url(#http-tip); }
+      .local { stroke: #a3b1c8; marker-end: url(#local-tip); }
+      .event { stroke: #c4b5fd; stroke-dasharray: 6 5; marker-end: url(#event-tip); }
+      .event-both { marker-start: url(#event-tip); }
+      .http-label { fill: #99f6e4; font-size: 14px; }
+      .local-label { fill: #c2cfe3; font-size: 14px; }
+      .event-label { fill: #ddd6fe; font-size: 14px; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="748" rx="22" fill="#0b1324"/>
+  <text class="title" x="35" y="57">Acme Assistant Architecture</text>
+
+  <path class="line http" d="M 574 47 H 602"/>
+  <text class="http-label" x="612" y="52">Synchronous HTTP</text>
+  <path class="line local" d="M 755 47 H 783"/>
+  <text class="local-label" x="793" y="52">Local I/O</text>
+  <path class="line event" d="M 888 47 H 916"/>
+  <text class="event-label" x="926" y="52">Asynchronous AMQP</text>
+
+  <rect class="band" x="28" y="82" width="1144" height="103" rx="14"/>
+  <rect class="band" x="28" y="225" width="1144" height="100" rx="14"/>
+  <rect class="band" x="28" y="372" width="1144" height="153" rx="14"/>
+  <rect class="band" x="28" y="584" width="1144" height="138" rx="14"/>
+  <text class="layer" x="48" y="109">CLIENT</text>
+  <text class="layer" x="48" y="252">API GATEWAY</text>
+  <text class="layer" x="48" y="399">APPLICATION SERVICES</text>
+  <text class="layer" x="48" y="611">CONFIGURATION, MODEL, DATA AND MESSAGING</text>
+
+  <path class="line reply" d="M 600 174 V 239"/>
+  <text class="http-label" x="616" y="204">HTTPS · POST /assistant/chat</text>
+  <text class="http-label" x="616" y="222">Response · answer + lookup</text>
+
+  <path class="line http" d="M 470 310 V 350 H 204 V 415"/>
+  <path class="line http" d="M 633 310 V 415"/>
+  <path class="line http" d="M 729 310 V 350 H 1003 V 415"/>
+  <text class="http-label" x="224" y="344">/personas · /chat</text>
+  <text class="http-label" x="645" y="356">/orders</text>
+  <text class="http-label" x="817" y="344">Platform APIs</text>
+
+  <path class="line http" d="M 359 469 H 531"/>
+  <text class="http-label" text-anchor="middle" x="445" y="441">Read-only GET</text>
+  <text class="http-label" style="font-size: 12px" text-anchor="middle" x="445" y="458">/internal/orders/123/status</text>
+
+  <path class="line local" d="M 130 507 V 631"/>
+  <path class="line http" d="M 309 507 V 631"/>
+  <path class="line local" d="M 584 507 V 631"/>
+  <path class="line event event-both" d="M 744 507 V 555 H 799 V 631"/>
+  <path class="line event event-both" d="M 938 507 V 555 H 880 V 631"/>
+  <path class="line local" d="M 1041 507 V 631"/>
+  <text class="local-label" x="144" y="552">Read persona</text>
+  <text class="http-label" x="322" y="552">POST /api/chat</text>
+  <text class="http-label" x="322" y="570">Lookup decision / text</text>
+  <text class="local-label" x="597" y="552">Local SQL</text>
+  <text class="event-label" text-anchor="middle" x="841" y="548">Publish / consume</text>
+  <text class="local-label" x="1054" y="552">Local SQL</text>
+
+  <rect class="card" x="383" y="97" width="434" height="77" rx="12"/>
+  <text class="name" x="404" y="122">Browser or API client</text>
+  <text class="body" x="404" y="145">Customer Support · “Where is order 123?”</text>
+  <text class="body" x="404" y="163">Browser entry · /chatbot</text>
+
+  <rect class="entry" x="383" y="239" width="434" height="71" rx="12"/>
+  <text class="name" x="404" y="267">Kong · HTTPS :8443</text>
+  <text class="body" x="404" y="291">API key → customer ID · Route to internal services</text>
+
+  <rect class="entry" x="48" y="415" width="311" height="92" rx="12"/>
+  <text class="name" x="66" y="442">Assistant · FastAPI</text>
+  <text class="body" x="66" y="466">Load persona and validate model decision</text>
+  <text class="body" x="66" y="488">Return answer + lookup status from Orders</text>
+
+  <rect class="card" x="531" y="415" width="256" height="92" rx="12"/>
+  <text class="name" x="549" y="442">Orders · FastAPI</text>
+  <text class="body" x="549" y="466">Verify service token</text>
+  <text class="body" x="549" y="488">Query by order ID + customer ID</text>
+
+  <rect class="card" x="868" y="415" width="282" height="92" rx="12"/>
+  <text class="name" x="886" y="442">Order workflow services</text>
+  <text class="body" x="886" y="466">Inventory · Payments</text>
+  <text class="body" x="886" y="488">Notifications · Analytics</text>
+
+  <rect class="card" x="48" y="631" width="196" height="70" rx="12"/>
+  <text class="name" x="64" y="657">Persona YAML</text>
+  <text class="body" x="64" y="679">Prompt · models · tools</text>
+
+  <rect class="card" x="260" y="631" width="231" height="70" rx="12"/>
+  <text class="name" x="276" y="657">Ollama · :11434</text>
+  <text class="body" x="276" y="679">Local inference · Model volume</text>
+
+  <rect class="card" x="507" y="631" width="202" height="70" rx="12"/>
+  <text class="name" x="523" y="657">Orders SQLite</text>
+  <text class="body" x="523" y="679">Orders · Outbox</text>
+
+  <rect class="broker" x="725" y="631" width="218" height="70" rx="12"/>
+  <text class="name" x="741" y="657">RabbitMQ</text>
+  <text class="body" x="741" y="679">order.events · Service queues</text>
+
+  <rect class="card" x="959" y="631" width="191" height="70" rx="12"/>
+  <text class="name" x="975" y="657">Service storage</text>
+  <text class="body" x="975" y="679">SQLite per service</text>
+</svg>

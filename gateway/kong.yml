@@ -39,6 +39,16 @@ services:
         paths:
           - /analytics
         strip_path: false
+  - name: assistant
+    url: http://assistant:8000
+    connect_timeout: 2000
+    read_timeout: 30000
+    retries: 0
+    routes:
+      - name: assistant-route
+        paths:
+          - /assistant/
+        strip_path: true
 
 plugins:
   - name: key-auth
@@ -68,6 +78,12 @@ plugins:
 
 consumers:
   - username: demo-client
+    custom_id: "101"
+    keyauth_credentials:
+      - key: API_KEY_PLACEHOLDER
+  
+  - username: customer-202
+    custom_id: "202"
     keyauth_credentials:
       - key: API_KEY_PLACEHOLDER
 
